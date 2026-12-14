@@ -1,0 +1,18 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["CsvFilePath","NikeSales"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table NikeSales
+ref table DateTableTemplate_c3156cff-fe9f-4cae-8cb9-acd91734f177
+ref table LocalDateTable_5dd6563b-2ac6-41ff-ac4c-f1be23117380
+

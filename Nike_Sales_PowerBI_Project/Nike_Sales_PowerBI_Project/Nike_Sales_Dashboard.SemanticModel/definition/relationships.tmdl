@@ -1,0 +1,5 @@
+relationship e0da9f45-5226-4411-9977-a3597a212c2c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: NikeSales.Order_Date
+	toColumn: LocalDateTable_5dd6563b-2ac6-41ff-ac4c-f1be23117380.Date
+

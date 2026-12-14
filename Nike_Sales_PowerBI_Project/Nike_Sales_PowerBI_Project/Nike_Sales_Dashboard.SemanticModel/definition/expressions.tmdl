@@ -1,0 +1,7 @@
+expression CsvFilePath = "E:\Projects\Capstone Project 2\Nike_Sales_PowerBI_Project\Nike_Sales_PowerBI_Project\Nike_Sales_Uncleaned.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: bca3af4c-e3a5-49c9-a2d9-52567cf40b50
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

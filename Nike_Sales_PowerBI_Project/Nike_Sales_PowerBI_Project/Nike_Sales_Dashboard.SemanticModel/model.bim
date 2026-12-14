@@ -1,0 +1,301 @@
+{
+  "name": "Nike_Sales_PowerBI_Model",
+  "compatibilityLevel": 1550,
+  "model": {
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "expressions": [
+      {
+        "name": "CsvFilePath",
+        "kind": "m",
+        "expression": "\"Nike_Sales_Uncleaned_86ab2140.csv\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "annotations": [
+          {
+            "name": "PBI_NavigationStepName",
+            "value": "Navigation"
+          },
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "name": "NikeSales",
+        "columns": [
+          {
+            "name": "Line_Key",
+            "dataType": "string",
+            "sourceColumn": "Line_Key",
+            "isKey": true
+          },
+          {
+            "name": "Order_ID",
+            "dataType": "int64",
+            "sourceColumn": "Order_ID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Order_Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Order_Date",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "Order_Month",
+            "dataType": "string",
+            "sourceColumn": "Order_Month"
+          },
+          {
+            "name": "Gender_Category",
+            "dataType": "string",
+            "sourceColumn": "Gender_Category"
+          },
+          {
+            "name": "Product_Line",
+            "dataType": "string",
+            "sourceColumn": "Product_Line"
+          },
+          {
+            "name": "Product_Name",
+            "dataType": "string",
+            "sourceColumn": "Product_Name"
+          },
+          {
+            "name": "Size",
+            "dataType": "string",
+            "sourceColumn": "Size"
+          },
+          {
+            "name": "Units_Sold",
+            "dataType": "int64",
+            "sourceColumn": "Units_Sold",
+            "formatString": "#,0"
+          },
+          {
+            "name": "MRP",
+            "dataType": "double",
+            "sourceColumn": "MRP",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "Discount_Applied",
+            "dataType": "double",
+            "sourceColumn": "Discount_Applied",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Reported_Revenue",
+            "dataType": "double",
+            "sourceColumn": "Reported_Revenue",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "Cleaned_Revenue",
+            "dataType": "double",
+            "sourceColumn": "Cleaned_Revenue",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "Sales_Channel",
+            "dataType": "string",
+            "sourceColumn": "Sales_Channel"
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region"
+          },
+          {
+            "name": "Profit",
+            "dataType": "double",
+            "sourceColumn": "Profit",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "Data_Quality_Flag",
+            "dataType": "string",
+            "sourceColumn": "Data_Quality_Flag"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "NikeSales-Partition",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(CsvFilePath), [Delimiter=\",\", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    TypedRaw = Table.TransformColumnTypes(PromotedHeaders, {",
+                "        {\"Order_ID\", Int64.Type},",
+                "        {\"Gender_Category\", type text},",
+                "        {\"Product_Line\", type text},",
+                "        {\"Product_Name\", type text},",
+                "        {\"Size\", type text},",
+                "        {\"Units_Sold\", type number},",
+                "        {\"MRP\", type number},",
+                "        {\"Discount_Applied\", type number},",
+                "        {\"Revenue\", type number},",
+                "        {\"Order_Date\", type text},",
+                "        {\"Sales_Channel\", type text},",
+                "        {\"Region\", type text},",
+                "        {\"Profit\", type number}",
+                "    }, \"en-US\"),",
+                "    NormalizedRegion = Table.TransformColumns(TypedRaw, {{\"Region\", each",
+                "        let",
+                "            raw = if _ = null then \"\" else Text.From(_),",
+                "            r = Text.Lower(Text.Trim(raw))",
+                "        in",
+                "            if r = \"bengaluru\" or r = \"bangalore\" then \"Bengaluru\"",
+                "            else if r = \"hyd\" or r = \"hyderbad\" or r = \"hyderabad\" then \"Hyderabad\"",
+                "            else if r = \"mumbai\" then \"Mumbai\"",
+                "            else if r = \"pune\" then \"Pune\"",
+                "            else if r = \"delhi\" then \"Delhi\"",
+                "            else if r = \"kolkata\" then \"Kolkata\"",
+                "            else if Text.Trim(raw) = \"\" then \"Unknown\"",
+                "            else Text.Proper(Text.Trim(raw)), type text}}),",
+                "    ParsedDates = Table.AddColumn(NormalizedRegion, \"Order_Date_Clean\", each",
+                "        let",
+                "            raw = if [Order_Date] = null then \"\" else Text.Trim([Order_Date])",
+                "        in",
+                "            if raw = \"\" then null",
+                "            else try Date.FromText(raw, [Format=\"yyyy-MM-dd\", Culture=\"en-US\"])",
+                "            otherwise try Date.FromText(raw, [Format=\"yyyy/MM/dd\", Culture=\"en-US\"])",
+                "            otherwise try Date.FromText(raw, [Format=\"dd-MM-yyyy\", Culture=\"en-US\"])",
+                "            otherwise null, type date),",
+                "    AddedOrderMonth = Table.AddColumn(ParsedDates, \"Order_Month\", each",
+                "        if [Order_Date_Clean] = null then null",
+                "        else Date.ToText([Order_Date_Clean], [Format=\"yyyy-MM\", Culture=\"en-US\"]), type text),",
+                "    NormalizedSize = Table.TransformColumns(AddedOrderMonth, {{\"Size\", each if _ = null or Text.Trim(Text.From(_)) = \"\" then \"Unspecified\" else Text.Trim(Text.From(_)), type text}}),",
+                "    AddedQualityFlag = Table.AddColumn(NormalizedSize, \"Data_Quality_Flag\", each",
+                "        let",
+                "            flags = List.RemoveNulls({",
+                "                if [Units_Sold] = null then \"Missing Units\" else null,",
+                "                if [Units_Sold] <> null and [Units_Sold] < 0 then \"Negative Units (Return)\" else null,",
+                "                if [MRP] = null then \"Missing MRP\" else null,",
+                "                if [Discount_Applied] <> null and [Discount_Applied] > 1 then \"Discount > 100%\" else null,",
+                "                if [Order_Date_Clean] = null then \"Missing Date\" else null,",
+                "                if [Revenue] = 0 then \"Zero Reported Revenue\" else null",
+                "            })",
+                "        in",
+                "            if List.Count(flags) = 0 then \"Clean\" else Text.Combine(flags, \"; \"), type text),",
+                "    CleanedUnits = Table.AddColumn(AddedQualityFlag, \"Units_Sold_Clean\", each",
+                "        if [Units_Sold] = null then 2",
+                "        else if [Units_Sold] < 0 then 0",
+                "        else Number.Round([Units_Sold], 0), Int64.Type),",
+                "    MedianMrpRaw = List.Median(List.RemoveNulls(AddedQualityFlag[MRP])),",
+                "    MedianMrp = if MedianMrpRaw = null then 6110.96 else MedianMrpRaw,",
+                "    CleanedMrp = Table.AddColumn(CleanedUnits, \"MRP_Clean\", each if [MRP] = null then MedianMrp else [MRP], type number),",
+                "    CleanedDiscount = Table.AddColumn(CleanedMrp, \"Discount_Clean\", each",
+                "        if [Discount_Applied] = null then 0",
+                "        else if [Discount_Applied] > 1 or [Discount_Applied] < 0 then 0.50",
+                "        else [Discount_Applied], type number),",
+                "    CleanedRevenue = Table.AddColumn(CleanedDiscount, \"Cleaned_Revenue\", each",
+                "        let",
+                "            rev = if [Revenue] = null then 0 else [Revenue],",
+                "            disc = if [Discount_Applied] = null then 0 else [Discount_Applied]",
+                "        in",
+                "            if rev > 0 and disc <= 1 and [Units_Sold] <> null and [MRP] <> null",
+                "            then Number.Round(rev, 2)",
+                "            else Number.Round([Units_Sold_Clean] * [MRP_Clean] * (1 - [Discount_Clean]), 2), type number),",
+                "    AddedIndex = Table.AddIndexColumn(CleanedRevenue, \"Row_Num\", 1, 1, Int64.Type),",
+                "    AddedLineKey = Table.AddColumn(AddedIndex, \"Line_Key\", each \"NK-\" & Text.PadStart(Text.From([Row_Num]), 4, \"0\"), type text),",
+                "    RenamedCols = Table.RenameColumns(AddedLineKey, {{\"Revenue\", \"Reported_Revenue\"}}),",
+                "    RemovedTempCols = Table.RemoveColumns(RenamedCols, {\"Order_Date\", \"Units_Sold\", \"MRP\", \"Discount_Applied\", \"Row_Num\"}),",
+                "    FinalCols = Table.RenameColumns(RemovedTempCols, {",
+                "        {\"Order_Date_Clean\", \"Order_Date\"},",
+                "        {\"Units_Sold_Clean\", \"Units_Sold\"},",
+                "        {\"MRP_Clean\", \"MRP\"},",
+                "        {\"Discount_Clean\", \"Discount_Applied\"}",
+                "    })",
+                "in",
+                "    FinalCols"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Net Revenue",
+            "expression": "SUM(NikeSales[Cleaned_Revenue])",
+            "formatString": "₹#,0"
+          },
+          {
+            "name": "Total Reported Revenue",
+            "expression": "SUM(NikeSales[Reported_Revenue])",
+            "formatString": "₹#,0"
+          },
+          {
+            "name": "Total Profit",
+            "expression": "SUM(NikeSales[Profit])",
+            "formatString": "₹#,0"
+          },
+          {
+            "name": "Profit Margin %",
+            "expression": "DIVIDE([Total Profit], [Total Net Revenue], 0)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Total Units Sold",
+            "expression": "SUM(NikeSales[Units_Sold])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Order Count",
+            "expression": "COUNTROWS(NikeSales)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Unique Order IDs",
+            "expression": "DISTINCTCOUNT(NikeSales[Order_ID])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Avg Order Value",
+            "expression": "DIVIDE([Total Net Revenue], [Order Count], 0)",
+            "formatString": "₹#,0"
+          },
+          {
+            "name": "Avg Discount %",
+            "expression": "AVERAGE(NikeSales[Discount_Applied])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Return Orders",
+            "expression": "CALCULATE(COUNTROWS(NikeSales), CONTAINSSTRING(NikeSales[Data_Quality_Flag], \"Negative Units\"))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Monthly Net Revenue",
+            "expression": "CALCULATE(SUM(NikeSales[Cleaned_Revenue]), NOT(ISBLANK(NikeSales[Order_Date])))",
+            "formatString": "₹#,0"
+          },
+          {
+            "name": "Monthly Profit",
+            "expression": "CALCULATE(SUM(NikeSales[Profit]), NOT(ISBLANK(NikeSales[Order_Date])))",
+            "formatString": "₹#,0"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"CsvFilePath\",\"NikeSales\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "1"
+      }
+    ]
+  }
+}

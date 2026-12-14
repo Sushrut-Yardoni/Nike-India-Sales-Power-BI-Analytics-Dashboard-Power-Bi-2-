@@ -1,0 +1,285 @@
+table NikeSales
+	lineageTag: d77ea1be-a281-4b74-a707-8ebd86540140
+
+	measure 'Total Net Revenue' = SUM(NikeSales[Cleaned_Revenue])
+		formatString: ₹#,0
+		lineageTag: f334cc55-526a-45fe-b01a-d90fff1188d1
+
+	measure 'Total Reported Revenue' = SUM(NikeSales[Reported_Revenue])
+		formatString: ₹#,0
+		lineageTag: 8937077a-88c2-4f47-af57-0690f7620472
+
+	measure 'Total Profit' = SUM(NikeSales[Profit])
+		formatString: ₹#,0
+		lineageTag: 01f58311-1974-44cb-a24a-4b555c03942f
+
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Total Net Revenue], 0)
+		formatString: 0.0%
+		lineageTag: 29cc3e8d-986e-4700-a856-6a3dc2b1e265
+
+	measure 'Total Units Sold' = SUM(NikeSales[Units_Sold])
+		formatString: #,0
+		lineageTag: 6e12f080-3200-4eda-ac80-e3df65207649
+
+	measure 'Order Count' = COUNTROWS(NikeSales)
+		formatString: #,0
+		lineageTag: 644ebd82-03d8-4bba-a58c-bf44cff31591
+
+	measure 'Unique Order IDs' = DISTINCTCOUNT(NikeSales[Order_ID])
+		formatString: #,0
+		lineageTag: e6f4c3ae-9be1-47e1-b1a3-4ac20fe63b62
+
+	measure 'Avg Order Value' = DIVIDE([Total Net Revenue], [Order Count], 0)
+		formatString: ₹#,0
+		lineageTag: f565a41a-a8c9-4519-8f15-c01f292d2832
+
+	measure 'Avg Discount %' = AVERAGE(NikeSales[Discount_Applied])
+		formatString: 0.0%
+		lineageTag: 08b866b2-ba9a-49c5-828d-c2d25fc2ce39
+
+	measure 'Return Orders' = CALCULATE(COUNTROWS(NikeSales), CONTAINSSTRING(NikeSales[Data_Quality_Flag], "Negative Units"))
+		formatString: #,0
+		lineageTag: 9c59eea8-c8b5-41d6-ba67-a51146881916
+
+	column Line_Key
+		dataType: string
+		isKey
+		lineageTag: b6fd59fb-b166-451c-b43f-ff8759bbe249
+		summarizeBy: none
+		sourceColumn: Line_Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_ID
+		dataType: int64
+		lineageTag: a51c0ecd-e48a-4da3-a5b7-fff4f008bf67
+		summarizeBy: count
+		sourceColumn: Order_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_Date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 4fe0948e-f4fb-45d9-8b4b-76c22e98cc6f
+		summarizeBy: none
+		sourceColumn: Order_Date
+
+		variation Variation
+			isDefault
+			relationship: e0da9f45-5226-4411-9977-a3597a212c2c
+			defaultHierarchy: LocalDateTable_5dd6563b-2ac6-41ff-ac4c-f1be23117380.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_Month
+		dataType: string
+		lineageTag: 7d8f710b-c5e8-429b-91bb-0b4fb6d5a560
+		summarizeBy: none
+		sourceColumn: Order_Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender_Category
+		dataType: string
+		lineageTag: 3b5c271c-7ac0-4ecb-8ea7-20b0b8632af8
+		summarizeBy: none
+		sourceColumn: Gender_Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Line
+		dataType: string
+		lineageTag: 0d8072a4-fc43-4ec7-b52c-5b9def10b1be
+		summarizeBy: none
+		sourceColumn: Product_Line
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Name
+		dataType: string
+		lineageTag: 24ab8214-5e18-49cb-9188-3ee9fa847171
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Size
+		dataType: string
+		lineageTag: c89b3938-bfae-4777-8102-4e75f3da0447
+		summarizeBy: none
+		sourceColumn: Size
+
+		annotation SummarizationSetBy = Automatic
+
+	column Units_Sold
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7c494e07-3ef9-4b27-b3c8-efc098efbe05
+		summarizeBy: sum
+		sourceColumn: Units_Sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column MRP
+		dataType: double
+		formatString: ₹#,0.00
+		lineageTag: 0cf7b4a9-240e-4925-96b4-7f3edebf7479
+		summarizeBy: sum
+		sourceColumn: MRP
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount_Applied
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 9cb37855-9924-4737-87cf-b4a3458d3d7f
+		summarizeBy: sum
+		sourceColumn: Discount_Applied
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reported_Revenue
+		dataType: double
+		formatString: ₹#,0.00
+		lineageTag: 31f648e0-bdb3-439d-8e30-98734600bb54
+		summarizeBy: sum
+		sourceColumn: Reported_Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cleaned_Revenue
+		dataType: double
+		formatString: ₹#,0.00
+		lineageTag: 35571b83-3bdc-45d9-99ad-e1d1417ae8f7
+		summarizeBy: sum
+		sourceColumn: Cleaned_Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales_Channel
+		dataType: string
+		lineageTag: 860af60d-0ec5-4b61-aca1-fe151536b508
+		summarizeBy: none
+		sourceColumn: Sales_Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 310bc43d-ad5b-4a56-843b-12a94047c815
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Profit
+		dataType: double
+		formatString: ₹#,0.00
+		lineageTag: 7a15fbc7-35bc-4f31-881b-a621e8af1ebc
+		summarizeBy: sum
+		sourceColumn: Profit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data_Quality_Flag
+		dataType: string
+		lineageTag: 6be04392-de71-4f33-b9c7-70d938906530
+		summarizeBy: none
+		sourceColumn: Data_Quality_Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	partition NikeSales-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFilePath), [Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    TypedRaw = Table.TransformColumnTypes(PromotedHeaders, {
+				        {"Order_ID", Int64.Type},
+				        {"Gender_Category", type text},
+				        {"Product_Line", type text},
+				        {"Product_Name", type text},
+				        {"Size", type text},
+				        {"Units_Sold", type number},
+				        {"MRP", type number},
+				        {"Discount_Applied", type number},
+				        {"Revenue", type number},
+				        {"Order_Date", type text},
+				        {"Sales_Channel", type text},
+				        {"Region", type text},
+				        {"Profit", type number}
+				    }, "en-US"),
+				    NormalizedRegion = Table.TransformColumns(TypedRaw, {{"Region", each
+				        let
+				            raw = if _ = null then "" else Text.From(_),
+				            r = Text.Lower(Text.Trim(raw))
+				        in
+				            if r = "bengaluru" or r = "bangalore" then "Bengaluru"
+				            else if r = "hyd" or r = "hyderbad" or r = "hyderabad" then "Hyderabad"
+				            else if r = "mumbai" then "Mumbai"
+				            else if r = "pune" then "Pune"
+				            else if r = "delhi" then "Delhi"
+				            else if r = "kolkata" then "Kolkata"
+				            else if Text.Trim(raw) = "" then "Unknown"
+				            else Text.Proper(Text.Trim(raw)), type text}}),
+				    ParsedDates = Table.AddColumn(NormalizedRegion, "Order_Date_Clean", each
+				        let
+				            raw = if [Order_Date] = null then "" else Text.Trim([Order_Date])
+				        in
+				            if raw = "" then null
+				            else try Date.FromText(raw, [Format="yyyy-MM-dd", Culture="en-US"])
+				            otherwise try Date.FromText(raw, [Format="yyyy/MM/dd", Culture="en-US"])
+				            otherwise try Date.FromText(raw, [Format="dd-MM-yyyy", Culture="en-US"])
+				            otherwise null, type date),
+				    AddedOrderMonth = Table.AddColumn(ParsedDates, "Order_Month", each
+				        if [Order_Date_Clean] = null then "No Date"
+				        else Date.ToText([Order_Date_Clean], [Format="yyyy-MM", Culture="en-US"]), type text),
+				    NormalizedSize = Table.TransformColumns(AddedOrderMonth, {{"Size", each if _ = null or Text.Trim(Text.From(_)) = "" then "Unspecified" else Text.Trim(Text.From(_)), type text}}),
+				    AddedQualityFlag = Table.AddColumn(NormalizedSize, "Data_Quality_Flag", each
+				        let
+				            flags = List.RemoveNulls({
+				                if [Units_Sold] = null then "Missing Units" else null,
+				                if [Units_Sold] <> null and [Units_Sold] < 0 then "Negative Units (Return)" else null,
+				                if [MRP] = null then "Missing MRP" else null,
+				                if [Discount_Applied] <> null and [Discount_Applied] > 1 then "Discount > 100%" else null,
+				                if [Order_Date_Clean] = null then "Missing Date" else null,
+				                if [Revenue] = 0 then "Zero Reported Revenue" else null
+				            })
+				        in
+				            if List.Count(flags) = 0 then "Clean" else Text.Combine(flags, "; "), type text),
+				    CleanedUnits = Table.AddColumn(AddedQualityFlag, "Units_Sold_Clean", each
+				        if [Units_Sold] = null then 2
+				        else if [Units_Sold] < 0 then 0
+				        else Number.Round([Units_Sold], 0), Int64.Type),
+				    MedianMrpRaw = List.Median(List.RemoveNulls(AddedQualityFlag[MRP])),
+				    MedianMrp = if MedianMrpRaw = null then 6110.96 else MedianMrpRaw,
+				    CleanedMrp = Table.AddColumn(CleanedUnits, "MRP_Clean", each if [MRP] = null then MedianMrp else [MRP], type number),
+				    CleanedDiscount = Table.AddColumn(CleanedMrp, "Discount_Clean", each
+				        if [Discount_Applied] = null then 0
+				        else if [Discount_Applied] > 1 or [Discount_Applied] < 0 then 0.50
+				        else [Discount_Applied], type number),
+				    CleanedRevenue = Table.AddColumn(CleanedDiscount, "Cleaned_Revenue", each
+				        let
+				            rev = if [Revenue] = null then 0 else [Revenue],
+				            disc = if [Discount_Applied] = null then 0 else [Discount_Applied]
+				        in
+				            if rev > 0 and disc <= 1 and [Units_Sold] <> null and [MRP] <> null
+				            then Number.Round(rev, 2)
+				            else Number.Round([Units_Sold_Clean] * [MRP_Clean] * (1 - [Discount_Clean]), 2), type number),
+				    AddedIndex = Table.AddIndexColumn(CleanedRevenue, "Row_Num", 1, 1, Int64.Type),
+				    AddedLineKey = Table.AddColumn(AddedIndex, "Line_Key", each "NK-" & Text.PadStart(Text.From([Row_Num]), 4, "0"), type text),
+				    RenamedCols = Table.RenameColumns(AddedLineKey, {{"Revenue", "Reported_Revenue"}}),
+				    RemovedTempCols = Table.RemoveColumns(RenamedCols, {"Order_Date", "Units_Sold", "MRP", "Discount_Applied", "Row_Num"}),
+				    FinalCols = Table.RenameColumns(RemovedTempCols, {
+				        {"Order_Date_Clean", "Order_Date"},
+				        {"Units_Sold_Clean", "Units_Sold"},
+				        {"MRP_Clean", "MRP"},
+				        {"Discount_Clean", "Discount_Applied"}
+				    })
+				in
+				    FinalCols
+
